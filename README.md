@@ -65,3 +65,7 @@ The script compares the `Plug-ins`, `Scripts` and `Presets` folders of the two i
 ## Requirements
 
 macOS and the built-in `/bin/bash`. The script uses `ditto` to copy, which comes with macOS.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
