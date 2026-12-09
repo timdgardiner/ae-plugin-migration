@@ -1,10 +1,12 @@
 # ae-plugin-migration
 
-A shell script for macOS that copies your third-party plug-ins, scripts and presets from one After Effects installation to another, for example from After Effects 2026 to 2027.
+Scripts that copy your third-party plug-ins, scripts and presets from one After Effects installation to another, for example from After Effects 2026 to 2027. There's a shell script for macOS and a PowerShell script for Windows.
 
 It only adds items the new installation is missing. It never overwrites or deletes anything, and by default it only shows what it would copy.
 
-## Quick start
+## Quick start (macOS)
+
+For Windows, see [Windows](#windows) below.
 
 ```bash
 git clone https://github.com/timdgardiner/ae-plugin-migration.git
@@ -62,9 +64,41 @@ The script compares the `Plug-ins`, `Scripts` and `Presets` folders of the two i
 - Plug-ins in the shared Adobe folder, `/Library/Application Support/Adobe/Common/Plug-ins/`. All After Effects versions already use these, so they don't need copying.
 - Your own presets and preferences in `~/Documents/Adobe/After Effects 20XX/` and `~/Library/Preferences/Adobe/After Effects/`.
 
+## Windows
+
+`ae-migration.ps1` does the same job on Windows. It looks for installations in `C:\Program Files\Adobe` and works on the `Plug-ins`, `Scripts` and `Presets` folders inside each one's `Support Files` folder.
+
+Windows blocks downloaded scripts by default, so run it with `-ExecutionPolicy Bypass`. In a PowerShell window, from the repository folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\ae-migration.ps1           # preview
+powershell -ExecutionPolicy Bypass -File .\ae-migration.ps1 -Apply    # actually copy
+```
+
+The options match the macOS script, written PowerShell-style:
+
+| Option | What it does |
+| --- | --- |
+| `-From YEAR\|PATH` | Source installation. Default: the second-newest one found. |
+| `-To YEAR\|PATH` | Destination installation. Default: the newest one found. |
+| `-Apply` | Copy the items. Without it, the script only lists them. |
+| `-NoPresets` | Skip the `Presets` folder. |
+| `-Exclude PATTERN` | Skip more paths, relative to `Support Files`, e.g. `"Plug-ins\Effects\SomePlugin"`. Separate several with commas. |
+| `-Help` | Show the help. |
+
+A path can be the installation folder (`C:\Program Files\Adobe\Adobe After Effects 2026`) or its `Support Files` folder.
+
+Differences from macOS:
+
+- **Run PowerShell as administrator** when the destination is in `Program Files`, which is usual. The script checks before copying and tells you if it needs this: right-click PowerShell and choose **Run as administrator**.
+- It checks whether After Effects is running by looking for the `AfterFX` process.
+
+The Windows script hasn't yet been tested on a Windows machine, so run a preview first and check the list before using `-Apply`.
+
 ## Requirements
 
-macOS and the built-in `/bin/bash`. The script uses `ditto` to copy, which comes with macOS.
+- **macOS:** the built-in `/bin/bash`. The script uses `ditto` to copy, which comes with macOS.
+- **Windows:** Windows PowerShell 5.1, which comes with Windows 10 and 11, or PowerShell 7.
 
 ## License
 
